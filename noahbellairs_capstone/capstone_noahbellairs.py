@@ -9,12 +9,12 @@ Business Questions:
   3. Which day of the week is busiest, and did anything unusual happen in the fall?
 
 AI Disclosure: ChatGPT was used for assistance with Python syntax,
- code explanation, and debugging. As well as for graph syntax and formatting.
+ code explanation, debugging, and graph formatting. 
 """
 
 import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
+
 
 # ── 1. LOAD ───────────────────────────────────────────────────
 DATA_FILE = "data/capstone_it_helpdesk.csv"   # ← your dataset's file
@@ -34,7 +34,7 @@ df.columns = df.columns.str.lower().str.replace(" ", "_")
 df["opened_date"] = pd.to_datetime(df["opened_date"], errors="coerce")
 
 # Drop rows missing essential identifiers
-# Reason: cannot attribute revenue without an order date
+# Reason: tickets without an opened date cannot be used for time based analysis
 df = df.dropna(subset=["opened_date"])
 
 # Fix billed_amount: strip "$" and ",", convert to float
@@ -44,7 +44,7 @@ df["billed_amount"] = df["billed_amount"].str.replace(",", "", regex=False).asty
 # Keep negative billed amounts
 # Reason: negative amounts may represent credits or billing adjustments
 
-# Remove impossible values that describe() reveals
+# Remove placeholder and invalid resolution hours
 # Reason: a quantity of 9999 is a placeholder someone typed, not a real order
 df = df[df["resolution_hours"] != 9999]
 
@@ -128,7 +128,10 @@ print(avg_resolution)
 df["missed_deadline"] = (
     ((df["priority"] == "High") & (df["resolution_hours"] > 8)) |
     ((df["priority"] == "Critical") & (df["resolution_hours"] > 4))
-)
+).astype("boolean")
+
+# Remove deadline status for Low and Medium priority tickets
+df.loc[df["priority"].isin(["Low", "Medium"]), "missed_deadline"] = pd.NA
 
 # Count missed deadlines by ticket category
 missed_by_category = df[df["missed_deadline"]].groupby("category").size()
@@ -157,13 +160,12 @@ plt.tight_layout()
 plt.savefig("charts/graph2_missed_deadlines.png")
 plt.show()
 
-# [Write a one-sentence finding in a comment]
+# Respone to question 1:
+# The data shows that the "Security" category has the longest resolution time,
+# and the network category has the highest number of missed deadlines.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
 # Which support channel has the happiest clients?
-
-# Exclude tickets with an unknown support channel
-known_channels = df[df["channel"] != "Unknown"]
 
 # Calculate average satisfaction by support channel
 avg_satisfaction = known_channels.groupby("channel")["satisfaction"].mean()
@@ -171,7 +173,6 @@ avg_satisfaction = known_channels.groupby("channel")["satisfaction"].mean()
 print("\nAverage Satisfaction by Support Channel:")
 print(avg_satisfaction)
 
-# Graph 3: Average satisfaction by support channel
 # Graph 3: Satisfaction ratings by support channel
 satisfaction_distribution.plot(
     kind="barh",
@@ -190,7 +191,8 @@ plt.tight_layout()
 plt.savefig("charts/graph3_satisfaction_by_channel.png")
 plt.show()
 
-# [Write a one-sentence finding in a comment]
+# Respone to question 2:
+# The data shows that the "Chat" support channel has the highest average customer satisfaction rating.
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
 # Which day of the week is busiest, and did anything unusual happen in the fall?
@@ -250,5 +252,5 @@ plt.show()
 # [Write a one-sentence finding in a comment]
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
-##df.to_csv("data/clean_data.csv", index=False)
-#print("\nCapstone complete. Clean data saved to data/clean_data.csv")
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
