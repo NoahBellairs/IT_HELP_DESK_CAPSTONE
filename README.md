@@ -1,6 +1,6 @@
 # ISM2411 Capstone — IT Help Desk Analysis
 
-[![Capstone Video]
+[![Capstone Video]https://youtu.be/q9HhW-6iriQ
 
 ## Project Description
 
