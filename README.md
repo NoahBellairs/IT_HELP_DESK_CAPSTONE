@@ -25,7 +25,7 @@ and business revenue.
 - data/: Original and cleaned datasets
 - charts/: Generated visualizations
 - Python script: Data cleaning and analysis
-- report.pdf: Final written report
+- capstone_report_noahbellairs.pdf: Final written report
 
 ## AI Disclosure
 
