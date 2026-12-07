@@ -103,6 +103,18 @@ print(df["resolution_hours"].mean())
 print("\nAverage Satisfaction:")
 print(df["satisfaction"].mean())
 
+# Show satisfaction rating percentages by support channel
+known_channels = df[df["channel"] != "Unknown"]
+
+satisfaction_distribution = pd.crosstab(
+    known_channels["channel"],
+    known_channels["satisfaction"],
+    normalize="index"
+) * 100
+
+print("\nSatisfaction Percentages by Support Channel:")
+print(satisfaction_distribution.round(2))
+
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
 # Which ticket types take longest, and which miss their deadline most?
 
@@ -117,15 +129,17 @@ df["missed_deadline"] = (
     ((df["priority"] == "High") & (df["resolution_hours"] > 8)) |
     ((df["priority"] == "Critical") & (df["resolution_hours"] > 4))
 )
+
 # Count missed deadlines by ticket category
 missed_by_category = df[df["missed_deadline"]].groupby("category").size()
 print("\nMissed Deadlines by Category:")
 print(missed_by_category)
-#Pt.1 Graph
-avg_resolution.plot(kind="bar", title="Average Resolution Time by Ticket Category")
 
-plt.xlabel("Ticket Category")
-plt.ylabel("Average Resolution Hours")
+#Pt.1 Graph
+avg_resolution.sort_values().plot(kind="barh")
+plt.title("Average Resolution Time by Ticket Category")
+plt.xlabel("Average Resolution Hours")
+plt.ylabel("Ticket Category")
 plt.tight_layout()
 plt.savefig("charts/graph1_resolution_by_category.png")
 plt.show()
@@ -146,15 +160,93 @@ plt.show()
 # [Write a one-sentence finding in a comment]
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# Which ticket types take longest, and which miss their deadline most?
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
+# Which support channel has the happiest clients?
+
+# Exclude tickets with an unknown support channel
+known_channels = df[df["channel"] != "Unknown"]
+
+# Calculate average satisfaction by support channel
+avg_satisfaction = known_channels.groupby("channel")["satisfaction"].mean()
+
+print("\nAverage Satisfaction by Support Channel:")
+print(avg_satisfaction)
+
+# Graph 3: Average satisfaction by support channel
+# Graph 3: Satisfaction ratings by support channel
+satisfaction_distribution.plot(
+    kind="barh",
+    stacked=True,
+    color=["#c94b49", "#e99755", "#e7cc70",
+           "#83b68a", "#34845a"]
+)
+
+plt.title("Customer Satisfaction Ratings by Support Channel")
+plt.xlabel("Percentage of Survey Responses")
+plt.ylabel("Support Channel")
+plt.xlim(0, 100)
+plt.legend(title="Rating", loc="upper center",
+           bbox_to_anchor=(0.5, -0.15), ncol=5)
+plt.tight_layout()
+plt.savefig("charts/graph3_satisfaction_by_channel.png")
+plt.show()
+
 # [Write a one-sentence finding in a comment]
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# Which ticket types take longest, and which miss their deadline most?
-# [Your analysis code here]
-# [Your chart code here — with title, axis labels, savefig, show]
+# Which day of the week is busiest, and did anything unusual happen in the fall?
+
+# Pt. 1 Which day of the week is busiest?
+# Count tickets by day of the week
+tickets_by_day = df["day_of_the_week"].value_counts()
+
+print("\nTickets by Day of Week:")
+print(tickets_by_day)
+
+# Put the days in order
+days = ["Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"]
+
+#Pt. 2 Did anything unusual happen in the fall?
+# Count tickets by month
+tickets_by_month = df["month"].value_counts().sort_index()
+
+print("\nTickets by Month:")
+print(tickets_by_month)
+
+
+# Pt. 1 Graph: Tickets by Day of the Week
+tickets_by_day.reindex(days, fill_value=0).plot(kind="bar")
+
+plt.title("Number of Tickets by Day of the Week")
+plt.xlabel("Day of the Week")
+plt.ylabel("Number of Tickets")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("charts/graph4_tickets_by_day.png")
+plt.show()
+
+#Pt. 2 Graph: Tickets by Month
+tickets_by_month.plot(kind="line", marker="o")
+
+plt.title("Number of Tickets by Month")
+plt.xlabel("Month")
+plt.ylabel("Number of Tickets")
+
+# Display month names
+plt.xticks(range(1, 13),
+           ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+           rotation=45)
+
+# Highlight the fall months
+plt.axvspan(8.5, 11.5, color="orange", alpha=0.15,
+            label="Fall")
+
+plt.legend()
+plt.tight_layout()
+plt.savefig("charts/graph5_tickets_by_month.png")
+plt.show()
+
 # [Write a one-sentence finding in a comment]
 
 # ── 8. SAVE CLEAN DATA ────────────────────────────────────────
