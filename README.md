@@ -18,7 +18,7 @@ and business revenue.
 3. Make sure the data folder contains the original CSV.
 4. Run the Python script:
 
-   python3 capstone_yourname.py
+   python3 capstone_noahbellairs.py
 
 ## Project Contents
 
